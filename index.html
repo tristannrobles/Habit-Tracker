@@ -2,29 +2,30 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Folio</title>
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--ink:#111;--soft:#888;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#fff;--ink:#111;--soft:#888;color-scheme:light;box-sizing:border-box}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111;--ink:#f2f2f2;--soft:#777;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#111;--ink:#f2f2f2;--soft:#777;color-scheme:dark}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{
   background:var(--bg);
   color:var(--ink);
   font-family:"Patrick Hand","Comic Sans MS",cursive,sans-serif;
   min-height:100vh;
+  min-height:100dvh;
   display:flex;
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  padding:40px 16px 56px;
+  padding:calc(32px + env(safe-area-inset-top,0px)) 12px calc(44px + env(safe-area-inset-bottom,0px));
   overflow-x:hidden;
 }
 
-/* Loop de 4 frames estáticos en CSS (6 fps) -> cero glitches de repintado por zonas */
+/* Loop de 4 frames estáticos a mitad de velocidad (~3.5 fps) */
 @keyframes boil-loop{
   0%,100%{filter:url(#boil-1)}
   25%{filter:url(#boil-2)}
@@ -32,25 +33,26 @@ body{
   75%{filter:url(#boil-4)}
 }
 .boil{
-  animation:boil-loop .56s steps(1,end) infinite;
+  animation:boil-loop 1.12s steps(1,end) infinite;
   will-change:filter;
 }
 
 h1{
   font-weight:400;
-  font-size:clamp(26px,4.2vw,38px);
+  font-size:clamp(24px,5.5vw,38px);
   text-align:center;
-  margin:0 0 42px;
-  max-width:640px;
+  margin:0 0 36px;
+  max-width:600px;
+  padding:0 8px;
   line-height:1.2;
   letter-spacing:.3px;
   user-select:none;
 }
-.wrap{max-width:100%;overflow-x:auto;padding:12px 16px}
+.wrap{width:100%;max-width:100%;display:flex;justify-content:center;padding:8px 4px}
 .board{display:flex;flex-direction:column;gap:14px;align-items:center}
 .days-head,.habit-row{
   display:grid;
-  grid-template-columns:56px repeat(7,44px) 28px;
+  grid-template-columns:52px repeat(7,44px) 24px;
   gap:12px;
   align-items:center;
 }
@@ -66,8 +68,8 @@ h1{
   transform:scale(1.08);
 }
 .icon-btn{
-  width:52px;
-  height:52px;
+  width:48px;
+  height:48px;
   border:none;
   background:none;
   color:var(--ink);
@@ -78,10 +80,11 @@ h1{
   justify-content:center;
   transition:transform .18s cubic-bezier(.34,1.56,.64,1);
   user-select:none;
+  touch-action:manipulation;
 }
 .icon-btn:hover{transform:scale(1.12) rotate(-6deg)}
 .icon-btn:active{transform:scale(.9) rotate(4deg)}
-.icon-btn svg,.icon-btn img{width:40px;height:40px;display:block;object-fit:contain}
+.icon-btn svg,.icon-btn img{width:38px;height:38px;display:block;object-fit:contain}
 .icon-btn img{filter:grayscale(1) contrast(1.2)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .icon-btn img{filter:grayscale(1) invert(1)}}
 
@@ -90,19 +93,21 @@ h1{
   width:44px;
   height:44px;
   border:2.4px solid var(--ink);
-  /* Trazo orgánico irregular como dibujado a mano */
   border-radius:255px 18px 225px 18px / 18px 225px 18px 255px;
   background:transparent;
   cursor:pointer;
   padding:0;
+  touch-action:manipulation;
   transition:transform .16s cubic-bezier(.34,1.56,.64,1),background-color .12s;
 }
 .habit-row .cell:nth-child(odd){
   border-radius:18px 235px 18px 245px / 245px 18px 235px 18px;
 }
-.cell:hover{
-  transform:scale(1.07) rotate(-1.5deg);
-  background:color-mix(in srgb,var(--ink) 10%,transparent);
+@media (hover:hover){
+  .cell:hover{
+    transform:scale(1.07) rotate(-1.5deg);
+    background:color-mix(in srgb,var(--ink) 10%,transparent);
+  }
 }
 .cell:active{transform:scale(.86)}
 .cell.on,.cell.on:hover{background:var(--ink)}
@@ -130,9 +135,13 @@ h1{
   transition:opacity .15s,transform .15s;
   padding:0;
   line-height:1;
+  touch-action:manipulation;
 }
 .habit-row:hover .x,.x:focus-visible{opacity:.65}
-.x:hover{opacity:1!important;color:var(--ink);transform:scale(1.2) rotate(8deg)}
+@media (hover:none){
+  .x{opacity:.38}
+}
+.x:hover,.x:active{opacity:1!important;color:var(--ink);transform:scale(1.2) rotate(8deg)}
 
 .add{
   margin-top:26px;
@@ -149,13 +158,14 @@ h1{
   align-items:center;
   justify-content:center;
   cursor:pointer;
+  touch-action:manipulation;
   transition:transform .2s cubic-bezier(.34,1.56,.64,1),background-color .15s;
 }
 .add:hover{transform:scale(1.12) rotate(90deg);background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .add:active{transform:scale(.88) rotate(90deg)}
 
 .stats-btn{
-  margin-top:54px;
+  margin-top:46px;
   padding:8px 36px 10px;
   border:2.4px solid var(--ink);
   border-radius:255px 38px 245px 38px / 38px 235px 38px 255px;
@@ -165,6 +175,7 @@ h1{
   font-size:26px;
   line-height:1;
   cursor:pointer;
+  touch-action:manipulation;
   transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .15s,color .15s;
   user-select:none;
 }
@@ -177,12 +188,20 @@ h1{
   background:var(--ink);
   color:var(--bg);
 }
-.stats-btn.jiggle{animation:stats-jiggle .38s cubic-bezier(.34,1.56,.64,1),boil-loop .56s steps(1,end) infinite}
+.stats-btn.jiggle{animation:stats-jiggle .38s cubic-bezier(.34,1.56,.64,1),boil-loop 1.12s steps(1,end) infinite}
 @keyframes stats-jiggle{
   0%{transform:scale(.9)}
   40%{transform:scale(1.14) rotate(-3deg)}
   75%{transform:scale(.97) rotate(2deg)}
   100%{transform:scale(1) rotate(0)}
+}
+
+.sync-msg{
+  margin-top:14px;
+  font-size:14px;
+  color:var(--soft);
+  text-align:center;
+  min-height:18px;
 }
 
 /* Partículas de tinta al marcar */
@@ -207,6 +226,7 @@ h1{
   inset:0;
   background:color-mix(in srgb,var(--bg) 72%,transparent);
   backdrop-filter:blur(2px);
+  -webkit-backdrop-filter:blur(2px);
   display:flex;
   align-items:center;
   justify-content:center;
@@ -259,6 +279,7 @@ h1{
   display:flex;
   align-items:center;
   justify-content:center;
+  touch-action:manipulation;
   transition:transform .15s cubic-bezier(.34,1.56,.64,1),border-color .12s,background-color .12s;
 }
 .pick-item:hover{
@@ -272,22 +293,32 @@ h1{
 .pick-item svg,.pick-item img{width:36px;height:36px}
 
 button:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+
+/* Responsivo para iPhone / móviles (cabe perfecto sin scroll horizontal) */
 @media (max-width:520px){
-  .days-head,.habit-row{grid-template-columns:44px repeat(7,36px) 22px;gap:7px}
-  .cell{width:36px;height:36px}
-  .icon-btn{width:42px;height:42px}
-  .icon-btn svg,.icon-btn img{width:32px;height:32px}
+  h1{margin-bottom:28px}
+  .board{gap:11px}
+  .days-head,.habit-row{
+    grid-template-columns:38px repeat(7,clamp(31px,8.6vw,38px)) 18px;
+    gap:clamp(4px,1.5vw,7px);
+  }
+  .day-num{font-size:19px}
+  .cell{
+    width:clamp(31px,8.6vw,38px);
+    height:clamp(31px,8.6vw,38px);
+    border-width:2.1px;
+  }
+  .icon-btn{width:38px;height:38px;padding:2px}
+  .icon-btn svg,.icon-btn img{width:30px;height:30px}
+  .x{font-size:20px}
+  .add{margin-top:22px;width:40px;height:40px;font-size:26px}
+  .stats-btn{margin-top:36px;font-size:23px;padding:7px 32px 9px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 
-<!--
-  4 filtros SVG estáticos para Boiling Lines con textura de crayola:
-  1) `wiggle` (baja frecuencia 0.014) -> hace que el trazo baile orgánicamente como calcado a mano
-  2) `crayon` (alta frecuencia 0.22)  -> le da grano poroso de crayola/lápiz a los bordes
--->
 <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
   <defs>
     <filter id="boil-1" x="-20%" y="-20%" width="140%" height="140%" filterUnits="objectBoundingBox">
@@ -326,6 +357,7 @@ button:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
 
   <button class="add boil" id="add" aria-label="Agregar hábito">+</button>
   <button class="stats-btn boil" id="stats-btn" type="button">Stats</button>
+  <div class="sync-msg" id="sync-msg" aria-live="polite"></div>
 </main>
 
 <!-- Ventanita para elegir icono -->
@@ -410,6 +442,10 @@ const QUOTES = [
 const KEY = "habit-tracker-v1";
 const SB_URL = "https://cqsebencxnxpeqhtpmcd.supabase.co/rest/v1/folio_state";
 const SB_KEY = "sb_publishable_ck7YOFRUGuAddi6Fwu4Ggg_PSdhtYDz";
+const SB_HEADERS = {
+  apikey: SB_KEY,
+  Authorization: `Bearer ${SB_KEY}`
+};
 
 function todayISO() {
   const d = new Date();
@@ -423,6 +459,8 @@ function parseLocalMidnight(iso) {
 
 let startDate = todayISO();
 let habits = [{ icon: 0, days: Array(VISIBLE_DAYS).fill(false) }];
+let isSaving = false;
+let lastSavedAt = 0;
 
 function applyLoadedState(raw) {
   if (!raw) return false;
@@ -448,27 +486,72 @@ function serializeState() {
   return { startDate, habits };
 }
 
+const syncMsg = document.getElementById("sync-msg");
+function setSyncError(msg) {
+  if (syncMsg) syncMsg.textContent = msg || "";
+}
+
 function save() {
   const payload = serializeState();
   try { localStorage.setItem(KEY, JSON.stringify(payload)); } catch (e) {}
+  isSaving = true;
+  lastSavedAt = Date.now();
   fetch(`${SB_URL}?on_conflict=id`, {
     method: "POST",
     headers: {
-      apikey: SB_KEY,
+      ...SB_HEADERS,
       "Content-Type": "application/json",
       Prefer: "resolution=merge-duplicates,return=minimal"
     },
-    body: JSON.stringify({ id: 1, habits: payload, updated_at: new Date().toISOString() })
-  }).catch(() => {});
+    body: JSON.stringify({ id: 1, habits: payload, updated_at: new Date().toISOString() }),
+    cache: "no-store"
+  })
+    .then(async r => {
+      if (!r.ok) {
+        const errText = await r.text().catch(() => "");
+        console.warn("Supabase save error:", r.status, errText);
+        if (r.status === 404) {
+          setSyncError("Falta crear la tabla folio_state en el SQL Editor de Supabase");
+        } else if (r.status === 401 || r.status === 403) {
+          setSyncError("Falta la policy RLS de acceso en Supabase para folio_state");
+        }
+      } else {
+        setSyncError("");
+      }
+    })
+    .catch(() => {})
+    .finally(() => { isSaving = false; });
 }
 
 function loadRemote() {
-  fetch(`${SB_URL}?id=eq.1&select=habits`, { headers: { apikey: SB_KEY } })
-    .then(r => r.ok ? r.json() : null)
+  if (isSaving || Date.now() - lastSavedAt < 1200) return;
+  fetch(`${SB_URL}?id=eq.1&select=habits`, {
+    headers: SB_HEADERS,
+    cache: "no-store"
+  })
+    .then(async r => {
+      if (!r.ok) {
+        if (r.status === 404) {
+          setSyncError("Falta crear la tabla folio_state en el SQL Editor de Supabase");
+        } else if (r.status === 401 || r.status === 403) {
+          setSyncError("Falta la policy RLS de acceso en Supabase para folio_state");
+        }
+        return null;
+      }
+      setSyncError("");
+      return r.json();
+    })
     .then(rows => {
-      if (Array.isArray(rows) && rows[0] && applyLoadedState(rows[0].habits)) {
-        try { localStorage.setItem(KEY, JSON.stringify(serializeState())); } catch (e) {}
-        render();
+      if (isSaving || Date.now() - lastSavedAt < 1200) return;
+      if (Array.isArray(rows) && rows[0] && rows[0].habits) {
+        const currentStr = JSON.stringify(serializeState());
+        if (applyLoadedState(rows[0].habits)) {
+          const nextStr = JSON.stringify(serializeState());
+          if (currentStr !== nextStr) {
+            try { localStorage.setItem(KEY, nextStr); } catch (e) {}
+            render();
+          }
+        }
       } else if (Array.isArray(rows) && rows.length === 0) {
         save();
       }
@@ -754,6 +837,13 @@ statsBtn.onclick = () => {
 render();
 loadRemote();
 window.addEventListener("focus", loadRemote);
+window.addEventListener("pageshow", loadRemote);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") loadRemote();
+});
+setInterval(() => {
+  if (document.visibilityState === "visible") loadRemote();
+}, 4000);
 </script>
 </body>
 </html>
