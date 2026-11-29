@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Folio</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#111;--soft:#9a9a9a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111;--ink:#f2f2f2;--soft:#777;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111;--ink:#f2f2f2;--soft:#777;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Patrick Hand","Comic Sans MS",cursive,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:48px 16px 64px}
+h1{font-weight:400;font-size:clamp(22px,4vw,34px);text-align:center;margin:0 0 8px;max-width:640px;line-height:1.25}
+.folio{color:var(--soft);font-size:18px;margin-bottom:36px}
+.wrap{max-width:100%;overflow-x:auto;padding:4px}
+table{border-collapse:collapse;margin:0 auto}
+th,td{border:1.5px solid var(--ink);width:36px;height:44px;padding:0;text-align:center}
+th{border-top:none;border-right-color:var(--ink);font-weight:400;font-size:17px;height:34px}
+th.corner,td.icon{width:64px}
+th.corner{border-left:none;border-top:none}
+td.icon{font-size:30px;cursor:pointer;user-select:none;-webkit-user-select:none}
+td.icon span{filter:grayscale(1);display:inline-block;transition:transform .15s}
+td.icon:active span{transform:scale(1.25) rotate(-8deg)}
+.cell{cursor:pointer;transition:background .12s}
+.cell:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.cell.on,.cell.on:hover{background:var(--ink)}
+td.total{width:56px;font-size:20px}
+td.del{border:none;width:28px}
+.x{background:none;border:none;color:var(--soft);font:inherit;font-size:20px;cursor:pointer;opacity:.5}
+.x:hover{opacity:1;color:var(--ink)}
+.add{margin-top:20px;width:44px;height:44px;border:1.5px solid var(--ink);border-radius:50%;background:none;color:var(--ink);font:inherit;font-size:28px;line-height:1;cursor:pointer;transition:transform .15s}
+.add:hover{transform:rotate(90deg)}
+button:focus-visible,td:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<h1 id="quote"></h1>
+<div class="folio">Semana / Folio 01</div>
+<div class="wrap"><table id="grid"></table></div>
+<button class="add" id="add" aria-label="Agregar hábito">+</button>
+
+<script>
+const DAYS = 20;
+const ICONS = ["🏋️","🧘","📖","🏃","🔧","🌸","✏️","💧","🛌","🥗","🎸","🧹","💻","🚫","🦷","☀️"];
+const QUOTES = [
+  "Un día a la vez.",
+  "Lo pequeño, repetido, se vuelve grande.",
+  "No rompas la cadena.",
+  "Hoy cuenta.",
+  "Lo hecho hoy es lo que te construye."
+];
+const KEY = "habit-tracker-v1";
+const SB_URL = "https://cqsebencxnxpeqhtpmcd.supabase.co/rest/v1/folio_state";
+const SB_KEY = "sb_publishable_ck7YOFRUGuAddi6Fwu4Ggg_PSdhtYDz";
+let habits = [{icon: 0, days: Array(DAYS).fill(false)}];
+
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY));
+  if (Array.isArray(saved) && saved.length) habits = saved;
+} catch (e) {}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(habits)); } catch (e) {}
+  fetch(`${SB_URL}?on_conflict=id`, {
+    method: "POST",
+    headers: {
+      apikey: SB_KEY,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal"
+    },
+    body: JSON.stringify({ id: 1, habits, updated_at: new Date().toISOString() })
+  }).catch(() => {});
+}
+
+function loadRemote() {
+  fetch(`${SB_URL}?id=eq.1&select=habits`, { headers: { apikey: SB_KEY } })
+    .then(r => r.ok ? r.json() : null)
+    .then(rows => {
+      if (Array.isArray(rows) && rows[0] && Array.isArray(rows[0].habits) && rows[0].habits.length) {
+        habits = rows[0].habits;
+        try { localStorage.setItem(KEY, JSON.stringify(habits)); } catch (e) {}
+        render();
+      } else if (Array.isArray(rows) && rows.length === 0) {
+        save();
+      }
+    })
+    .catch(() => {});
+}
+
+document.getElementById("quote").textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+
+function render() {
+  const g = document.getElementById("grid");
+  g.innerHTML = "";
+  const head = g.insertRow();
+  head.insertCell().outerHTML = '<th class="corner"></th>';
+  for (let d = 1; d <= DAYS; d++) head.insertCell().outerHTML = `<th>${d}</th>`;
+  head.insertCell().outerHTML = '<th>total</th>';
+
+  habits.forEach((h, i) => {
+    const r = g.insertRow();
+    const ic = r.insertCell();
+    ic.className = "icon"; ic.tabIndex = 0;
+    ic.title = "Cambiar icono";
+    ic.innerHTML = `<span>${ICONS[h.icon % ICONS.length]}</span>`;
+    const cycle = () => { h.icon = (h.icon + 1) % ICONS.length; save(); render(); };
+    ic.onclick = cycle;
+    ic.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycle(); } };
+
+    h.days.forEach((on, d) => {
+      const c = r.insertCell();
+      c.className = "cell" + (on ? " on" : "");
+      c.onclick = () => {
+        h.days[d] = !h.days[d];
+        c.classList.toggle("on", h.days[d]);
+        tot.textContent = h.days.filter(Boolean).length || "";
+        save();
+      };
+    });
+
+    const tot = r.insertCell();
+    tot.className = "total";
+    tot.textContent = h.days.filter(Boolean).length || "";
+
+    const dc = r.insertCell();
+    dc.className = "del";
+    if (habits.length > 1) {
+      const b = document.createElement("button");
+      b.className = "x"; b.textContent = "×"; b.title = "Quitar hábito";
+      b.onclick = () => { if (confirm("¿Quitar este hábito?")) { habits.splice(i, 1); save(); render(); } };
+      dc.appendChild(b);
+    }
+  });
+}
+
+document.getElementById("add").onclick = () => {
+  habits.push({icon: habits.length % ICONS.length, days: Array(DAYS).fill(false)});
+  save(); render();
+};
+
+render();
+loadRemote();
+window.addEventListener("focus", loadRemote);
+</script>
+</body>
+</html>
