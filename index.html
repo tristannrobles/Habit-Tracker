@@ -81,16 +81,31 @@
       will-change: filter;
     }
 
+    .quote-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0 0 34px;
+      max-width: 620px;
+      padding: 0 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
     h1 {
       font-weight: 400;
-      font-size: clamp(24px, 5.5vw, 38px);
+      font-size: clamp(23px, 5vw, 35px);
       text-align: center;
-      margin: 0 0 36px;
-      max-width: 600px;
-      padding: 0 8px;
-      line-height: 1.2;
+      margin: 0;
+      line-height: 1.22;
       letter-spacing: .3px;
-      user-select: none;
+    }
+
+    .quote-author {
+      margin-top: 6px;
+      font-size: clamp(16px, 3.4vw, 21px);
+      color: var(--soft);
+      text-align: center;
     }
 
     .wrap {
@@ -161,14 +176,24 @@
       object-fit: contain
     }
 
-    .icon-btn img {
+    .icon-btn img,
+    .pick-item img,
+    .stats-habit-icon img {
       filter: grayscale(1) contrast(1.2)
     }
 
     @media (prefers-color-scheme:dark) {
-      :root:not([data-theme="light"]) .icon-btn img {
+      :root:not([data-theme="light"]) .icon-btn img,
+      :root:not([data-theme="light"]) .pick-item img,
+      :root:not([data-theme="light"]) .stats-habit-icon img {
         filter: grayscale(1) invert(1)
       }
+    }
+
+    :root[data-theme="dark"] .icon-btn img,
+    :root[data-theme="dark"] .pick-item img,
+    :root[data-theme="dark"] .stats-habit-icon img {
+      filter: grayscale(1) invert(1)
     }
 
     .cell {
@@ -470,6 +495,208 @@
       height: 36px
     }
 
+    /* Botón de modo claro/oscuro en esquina superior derecha */
+    .theme-btn {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top, 0px));
+      right: 16px;
+      width: 42px;
+      height: 42px;
+      border: 2.3px solid var(--ink);
+      border-radius: 54% 46% 48% 52% / 47% 53% 47% 53%;
+      background: var(--bg);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 40;
+      padding: 0;
+      touch-action: manipulation;
+      transition: transform .22s cubic-bezier(.34, 1.56, .64, 1), background-color .15s;
+    }
+
+    .theme-btn:hover {
+      transform: scale(1.12) rotate(-14deg);
+      background: color-mix(in srgb, var(--ink) 8%, transparent);
+    }
+
+    .theme-btn:active {
+      transform: scale(.86) rotate(20deg);
+    }
+
+    .theme-btn svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    /* Ventanita de Stats */
+    .stats-modal {
+      background: var(--bg);
+      border: 2.4px solid var(--ink);
+      border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+      padding: 18px 20px 20px;
+      max-width: 360px;
+      width: calc(100% - 28px);
+      transform: scale(.88);
+      transition: transform .2s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .backdrop.open .stats-modal {
+      transform: scale(1);
+    }
+
+    .stats-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 0 14px;
+    }
+
+    .nav-arrow {
+      width: 36px;
+      height: 36px;
+      border: 2px solid var(--ink);
+      border-radius: 52% 48% 46% 54% / 49% 51% 48% 52%;
+      background: none;
+      color: var(--ink);
+      font: inherit;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      transition: transform .15s cubic-bezier(.34, 1.56, .64, 1), background-color .12s;
+    }
+
+    .nav-arrow:hover {
+      transform: scale(1.12);
+      background: color-mix(in srgb, var(--ink) 10%, transparent);
+    }
+
+    .nav-arrow:active {
+      transform: scale(.88);
+    }
+
+    .stats-habit-title {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .stats-habit-icon svg,
+    .stats-habit-icon img {
+      width: 42px;
+      height: 42px;
+      display: block;
+    }
+
+    .stats-habit-name {
+      font-size: 21px;
+      line-height: 1.1;
+    }
+
+    .stats-habit-idx {
+      font-size: 14px;
+      color: var(--soft);
+    }
+
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      border: 2px solid var(--ink);
+      border-radius: 225px 14px 215px 14px / 14px 215px 14px 225px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 24px;
+      line-height: 1.05;
+    }
+
+    .stat-lbl {
+      font-size: 14px;
+      color: var(--soft);
+      margin-top: 2px;
+    }
+
+    .bar-wrap {
+      height: 16px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--ink);
+      border-radius: 999px;
+      width: 0%;
+      transition: width .35s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .history-lbl {
+      font-size: 15px;
+      color: var(--soft);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .history-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      max-height: 112px;
+      overflow-y: auto;
+      padding: 2px 4px 6px;
+      margin-bottom: 12px;
+    }
+
+    .mini-day {
+      width: 24px;
+      height: 24px;
+      border: 1.8px solid var(--ink);
+      border-radius: 185px 14px 175px 14px / 14px 175px 14px 185px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .mini-day.on {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .stats-global {
+      border-top: 1.6px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+      padding-top: 10px;
+      text-align: center;
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    .stats-badge {
+      font-size: 15px;
+      color: var(--soft);
+      margin-top: 2px;
+    }
+
     button:focus-visible {
       outline: 2px dashed var(--ink);
       outline-offset: 3px
@@ -575,8 +802,14 @@
     </defs>
   </svg>
 
+  <!-- Botón sol/lunita para invertir colores (modo claro/oscuro) -->
+  <button class="theme-btn boil" id="theme-btn" type="button" aria-label="Cambiar modo claro/oscuro" title="Cambiar tema"></button>
+
   <main style="display:flex;flex-direction:column;align-items:center;width:100%">
-    <h1 class="boil" id="quote"></h1>
+    <div class="quote-box boil" id="quote-box" title="Clic para otra frase">
+      <h1 id="quote"></h1>
+      <div class="quote-author" id="quote-author"></div>
+    </div>
 
     <div class="wrap">
       <div class="board boil" id="board"></div>
@@ -595,6 +828,53 @@
         <button class="picker-close" id="picker-close" aria-label="Cerrar">×</button>
       </div>
       <div class="picker-grid" id="picker-grid"></div>
+    </div>
+  </div>
+
+  <!-- Ventanita de Stats -->
+  <div class="backdrop" id="stats-backdrop" aria-hidden="true">
+    <div class="stats-modal boil" role="dialog" aria-label="Estadísticas">
+      <div class="picker-head">
+        <span>Tu progreso</span>
+        <button class="picker-close" id="stats-close" aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="stats-nav">
+        <button class="nav-arrow" id="stats-prev" type="button" aria-label="Hábito anterior">‹</button>
+        <div class="stats-habit-title">
+          <div class="stats-habit-icon" id="stats-icon"></div>
+          <div class="stats-habit-name" id="stats-name"></div>
+          <div class="stats-habit-idx" id="stats-idx"></div>
+        </div>
+        <button class="nav-arrow" id="stats-next" type="button" aria-label="Siguiente hábito">›</button>
+      </div>
+
+      <div class="stats-cards">
+        <div class="stat-box">
+          <div class="stat-val" id="stat-checked">0/0</div>
+          <div class="stat-lbl">marcados</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-pct">0%</div>
+          <div class="stat-lbl">constancia</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-streak">0 d</div>
+          <div class="stat-lbl" id="stat-best">récord: 0 d</div>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar-fill" id="stat-bar"></div>
+      </div>
+
+      <div class="history-lbl" id="history-lbl">Historial de días</div>
+      <div class="history-grid" id="history-grid"></div>
+
+      <div class="stats-global">
+        <div id="stats-global-txt"></div>
+        <div class="stats-badge" id="stats-badge"></div>
+      </div>
     </div>
   </div>
 
@@ -625,11 +905,11 @@
         svg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="12" r="4.5"/><path d="M12 36c3-4 8-4 12-4s9 0 12 4"/><path d="M18 22l-6 7 6 2"/><path d="M30 22l6 7-6 2"/><line x1="24" y1="17" x2="24" y2="32"/></svg>`
       },
       {
-        id: "correr", label: "Correr", src: "",
+        id: "correr", label: "Caminar", src: "",
         svg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="30" cy="10" r="4"/><path d="M17 20l7-3 5 5 7-2"/><path d="M24 22l-4 9-8 3"/><path d="M24 27l6 5 3 8"/></svg>`
       },
       {
-        id: "lapiz", label: "Escribir", src: "",
+        id: "lapiz", label: "Dibujar", src: "",
         svg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8l8 8-22 22-10 2 2-10L32 8Z"/><line x1="28" y1="12" x2="36" y2="20"/></svg>`
       },
       {
@@ -653,17 +933,45 @@
         svg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="7"/><line x1="24" y1="8" x2="24" y2="12"/><line x1="24" y1="36" x2="24" y2="40"/><line x1="8" y1="24" x2="12" y2="24"/><line x1="36" y1="24" x2="40" y2="24"/><line x1="13" y1="13" x2="16" y2="16"/><line x1="32" y1="32" x2="35" y2="35"/><line x1="35" y1="13" x2="32" y2="16"/><line x1="16" y1="32" x2="13" y2="35"/></svg>`
       },
       {
-        id: "flor", label: "Cuidado", src: "",
+        id: "flor", label: "Proyecto", src: "",
         svg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="4"/><path d="M24 10a5 5 0 0 1 4 9 5 5 0 0 1 8 7 5 5 0 0 1-6 9 5 5 0 0 1-12 0 5 5 0 0 1-6-9 5 5 0 0 1 8-7 5 5 0 0 1 4-9Z"/></svg>`
+      },
+      {
+        id: "herramienta", label: "Herramienta", src: "",
+        svg: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M35 9a9 9 0 0 0-11 11L10 34a3.5 3.5 0 0 0 5 5l14-14a9 9 0 0 0 11-11l-5 5-4-4 4-6Z"/></svg>`
       }
     ];
 
+    /*
+     * FRASES:
+     * Puedes agregar todas las frases que vayas recopilando aquí abajo
+     * con el formato { text: "Frase...", author: "Nombre" }
+     */
     const QUOTES = [
-      "Un día a la vez.",
-      "Lo pequeño, repetido, se vuelve grande.",
-      "No rompas la cadena.",
-      "Hoy cuenta.",
-      "Lo hecho hoy es lo que te construye."
+      { text: "La inspiración existe, pero tiene que encontrarte trabajando.", author: "Pablo Picasso" },
+      { text: "Somos lo que hacemos día a día. La excelencia no es un acto, sino un hábito.", author: "Aristóteles" },
+      { text: "Cómo pasamos nuestros días es, por supuesto, cómo pasamos nuestras vidas.", author: "Annie Dillard" },
+      { text: "Primero olvida la inspiración. El hábito es más confiable.", author: "Octavia E. Butler" },
+      { text: "Si quieres cambiar al mundo, cámbiate a ti mismo.", author: "Mahatma Gandhi" },
+      { text: "Las cosas grandes se logran juntando una serie de cosas pequeñas.", author: "Vincent van Gogh" },
+      { text: "No tengas miedo de los errores. No existen.", author: "Miles Davis" },
+      { text: "El objetivo no es hacer arte, es estar en ese estado maravilloso que hace al arte inevitable.", author: "Robert Henri" },
+      { text: "La paciencia y el tiempo hacen más que la fuerza o la pasión.", author: "Jean de La Fontaine" },
+      { text: "Mereces lo que sueñas.", author: "Gustavo Cerati" },
+      { text: "Quien tiene un porqué para vivir puede soportar casi cualquier cómo.", author: "Friedrich Nietzsche" },
+      { text: "Nada es tan difícil si se divide en pequeños trabajos.", author: "Henry Ford" },
+      { text: "La disciplina tarde o temprano vencerá a la inteligencia.", author: "Proverbio japonés" },
+      { text: "Lo que haces hoy puede mejorar todos tus mañanas.", author: "Ralph Marston" },
+      { text: "En medio del invierno aprendí por fin que había en mí un verano invencible.", author: "Albert Camus" },
+      { text: "El obstáculo es el camino.", author: "Marco Aurelio" },
+      { text: "Ningún viento es favorable para quien no sabe a qué puerto se dirige.", author: "Séneca" },
+      { text: "Paso a paso, y la cosa queda hecha.", author: "Charles Atlas" },
+      { text: "El dolor es inevitable, el sufrimiento es opcional.", author: "Haruki Murakami" },
+      { text: "La simplicidad es la máxima sofisticación.", author: "Leonardo da Vinci" },
+      { text: "Todo lo que puedes imaginar es real.", author: "Pablo Picasso" },
+      { text: "Si no sabes a dónde vas, cualquier camino te llevará ahí.", author: "Lewis Carroll" },
+      { text: "No nos atrevemos a muchas cosas porque son difíciles, pero son difíciles porque no nos atrevemos.", author: "Séneca" },
+      { text: "La creatividad requiere el coraje de dejar ir las certezas.", author: "Erich Fromm" }
     ];
 
     const KEY = "habit-tracker-v1";
@@ -685,8 +993,8 @@
 
     let startDate = todayISO();
     let habits = [{ icon: 0, days: Array(VISIBLE_DAYS).fill(false) }];
-    let isSaving = false;
-    let lastSavedAt = 0;
+    let updatedAt = 0;
+    let saveSeq = 0;
 
     function applyLoadedState(raw) {
       if (!raw) return false;
@@ -699,6 +1007,9 @@
         if (typeof raw.startDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.startDate)) {
           startDate = raw.startDate;
         }
+        if (typeof raw.updatedAt === "number") {
+          updatedAt = raw.updatedAt;
+        }
         return true;
       }
       return false;
@@ -709,7 +1020,7 @@
     } catch (e) { }
 
     function serializeState() {
-      return { startDate, habits };
+      return { startDate, habits, updatedAt };
     }
 
     const syncMsg = document.getElementById("sync-msg");
@@ -726,11 +1037,8 @@
       return `Supabase error (${status})`;
     }
 
-    function save() {
-      const payload = serializeState();
-      try { localStorage.setItem(KEY, JSON.stringify(payload)); } catch (e) { }
-      isSaving = true;
-      lastSavedAt = Date.now();
+    function pushRemote(payload) {
+      const seq = ++saveSeq;
       fetch(`${SB_URL}?on_conflict=id`, {
         method: "POST",
         headers: {
@@ -739,23 +1047,30 @@
           Prefer: "resolution=merge-duplicates,return=minimal"
         },
         body: JSON.stringify({ id: 1, habits: payload, updated_at: new Date().toISOString() }),
-        cache: "no-store"
+        cache: "no-store",
+        keepalive: true
       })
         .then(async r => {
           if (!r.ok) {
             const errText = await r.text().catch(() => "");
             console.warn("Supabase save error:", r.status, errText);
             setSyncError(formatSbError(r.status, errText));
-          } else {
+          } else if (seq === saveSeq) {
             setSyncError("");
           }
         })
-        .catch(() => { })
-        .finally(() => { isSaving = false; });
+        .catch(() => { });
+    }
+
+    function save() {
+      updatedAt = Date.now();
+      const payload = serializeState();
+      try { localStorage.setItem(KEY, JSON.stringify(payload)); } catch (e) { }
+      pushRemote(payload);
     }
 
     function loadRemote() {
-      if (isSaving || Date.now() - lastSavedAt < 1200) return;
+      const seqAtStart = saveSeq;
       fetch(`${SB_URL}?id=eq.1&select=habits`, {
         headers: SB_HEADERS,
         cache: "no-store"
@@ -770,14 +1085,21 @@
           return r.json();
         })
         .then(rows => {
-          if (isSaving || Date.now() - lastSavedAt < 1200) return;
+          if (!rows || seqAtStart !== saveSeq) return;
           if (Array.isArray(rows) && rows[0] && rows[0].habits) {
-            const currentStr = JSON.stringify(serializeState());
-            if (applyLoadedState(rows[0].habits)) {
-              const nextStr = JSON.stringify(serializeState());
-              if (currentStr !== nextStr) {
-                try { localStorage.setItem(KEY, nextStr); } catch (e) { }
-                render();
+            const remote = rows[0].habits;
+            const remoteTime = (remote && typeof remote.updatedAt === "number") ? remote.updatedAt : 0;
+
+            if (updatedAt > remoteTime) {
+              pushRemote(serializeState());
+              return;
+            }
+            if (remoteTime > updatedAt || updatedAt === 0) {
+              const prevStr = JSON.stringify({ startDate, habits });
+              if (applyLoadedState(remote)) {
+                try { localStorage.setItem(KEY, JSON.stringify(serializeState())); } catch (e) { }
+                const nextStr = JSON.stringify({ startDate, habits });
+                if (prevStr !== nextStr) render();
               }
             }
           } else if (Array.isArray(rows) && rows.length === 0) {
@@ -943,7 +1265,22 @@
     backdrop.onclick = e => { if (e.target === backdrop) { playTap(320); closeIconPicker(); } };
     window.addEventListener("keydown", e => { if (e.key === "Escape" && backdrop.classList.contains("open")) closeIconPicker(); });
 
-    document.getElementById("quote").textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+    let currentQuoteIdx = Math.floor(Math.random() * QUOTES.length);
+    function renderQuote() {
+      const q = QUOTES[currentQuoteIdx];
+      document.getElementById("quote").textContent = `“${q.text}”`;
+      document.getElementById("quote-author").textContent = `— ${q.author}`;
+    }
+    renderQuote();
+    document.getElementById("quote-box").onclick = () => {
+      if (QUOTES.length > 1) {
+        let next = currentQuoteIdx;
+        while (next === currentQuoteIdx) next = Math.floor(Math.random() * QUOTES.length);
+        currentQuoteIdx = next;
+        playTap(480);
+        renderQuote();
+      }
+    };
 
     function render() {
       const board = document.getElementById("board");
@@ -1054,13 +1391,174 @@
       render();
     };
 
+    /* --- Modo Claro / Oscuro (botón sol/lunita arriba a la derecha) --- */
+    const THEME_KEY = "habit-tracker-theme";
+    const themeBtn = document.getElementById("theme-btn");
+    const SUN_SVG = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="8"/><line x1="24" y1="6" x2="24" y2="11"/><line x1="24" y1="37" x2="24" y2="42"/><line x1="6" y1="24" x2="11" y2="24"/><line x1="37" y1="24" x2="42" y2="24"/><line x1="11.5" y1="11.5" x2="15" y2="15"/><line x1="33" y1="33" x2="36.5" y2="36.5"/><line x1="36.5" y1="11.5" x2="33" y2="15"/><line x1="15" y1="33" x2="11.5" y2="36.5"/></svg>`;
+    const MOON_SVG = `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M32 10a15 15 0 1 0 8 24 12.5 12.5 0 0 1-8-24Z"/></svg>`;
+
+    function isDarkActive() {
+      const attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark") return true;
+      if (attr === "light") return false;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+
+    function updateThemeBtnIcon() {
+      themeBtn.innerHTML = isDarkActive() ? SUN_SVG : MOON_SVG;
+    }
+
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "dark" || savedTheme === "light") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch (e) { }
+    updateThemeBtnIcon();
+
+    themeBtn.onclick = () => {
+      const next = isDarkActive() ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) { }
+      updateThemeBtnIcon();
+      playTap(next === "dark" ? 360 : 580);
+    };
+
+    /* --- Ventanita de Stats --- */
+    const statsBackdrop = document.getElementById("stats-backdrop");
     const statsBtn = document.getElementById("stats-btn");
+    let statsHabitIdx = 0;
+
+    function computeHabitStats(h, totalDays) {
+      let checked = 0;
+      let run = 0;
+      let best = 0;
+      for (let d = 0; d < totalDays; d++) {
+        if (h.days && h.days[d]) {
+          checked++;
+          run++;
+          if (run > best) best = run;
+        } else {
+          run = 0;
+        }
+      }
+      /* Racha actual: cuenta hacia atrás desde el último día marcado */
+      let lastOn = -1;
+      for (let d = totalDays - 1; d >= 0; d--) {
+        if (h.days && h.days[d]) { lastOn = d; break; }
+      }
+      let current = 0;
+      for (let d = lastOn; d >= 0; d--) {
+        if (h.days && h.days[d]) current++;
+        else break;
+      }
+      const pct = totalDays > 0 ? Math.round((checked / totalDays) * 100) : 0;
+      return { checked, pct, current, best };
+    }
+
+    function getBadgeText(globalPct, totalChecked) {
+      if (totalChecked === 0) return "Marca tu primer cuadrito para arrancar ✏️";
+      if (globalPct >= 90) return "Nivel: Maestro de la constancia 👑";
+      if (globalPct >= 70) return "Nivel: Racha imparable 🔥";
+      if (globalPct >= 40) return "Nivel: Agarrando buen ritmo ⚡";
+      return "Nivel: Semilla en marcha 🌱";
+    }
+
+    function renderStatsModal() {
+      if (!habits.length) return;
+      statsHabitIdx = ((statsHabitIdx % habits.length) + habits.length) % habits.length;
+      const h = habits[statsHabitIdx];
+      const iconItem = ICONS[((h.icon || 0) % ICONS.length + ICONS.length) % ICONS.length];
+      const { todayIdx } = getWindowInfo();
+      const totalDays = Math.max(VISIBLE_DAYS, todayIdx + 1);
+
+      document.getElementById("stats-icon").innerHTML = renderIconMarkup(h.icon || 0);
+      document.getElementById("stats-name").textContent = iconItem.label;
+      document.getElementById("stats-idx").textContent = `Hábito ${statsHabitIdx + 1} de ${habits.length}`;
+
+      const prevBtn = document.getElementById("stats-prev");
+      const nextBtn = document.getElementById("stats-next");
+      prevBtn.style.visibility = habits.length > 1 ? "visible" : "hidden";
+      nextBtn.style.visibility = habits.length > 1 ? "visible" : "hidden";
+
+      const st = computeHabitStats(h, totalDays);
+      document.getElementById("stat-checked").textContent = `${st.checked}/${totalDays}`;
+      document.getElementById("stat-pct").textContent = `${st.pct}%`;
+      document.getElementById("stat-streak").textContent = `${st.current} d`;
+      document.getElementById("stat-best").textContent = `récord: ${st.best} d`;
+      document.getElementById("stat-bar").style.width = `${st.pct}%`;
+
+      document.getElementById("history-lbl").textContent = `Historial (${totalDays} días)`;
+      const hGrid = document.getElementById("history-grid");
+      hGrid.innerHTML = "";
+      for (let d = 0; d < totalDays; d++) {
+        const sq = document.createElement("div");
+        const on = Boolean(h.days && h.days[d]);
+        sq.className = "mini-day" + (on ? " on" : "");
+        sq.textContent = d + 1;
+        hGrid.appendChild(sq);
+      }
+
+      /* Resumen global de todos los hábitos */
+      let allChecked = 0;
+      const allPossible = habits.length * totalDays;
+      habits.forEach(item => {
+        for (let d = 0; d < totalDays; d++) {
+          if (item.days && item.days[d]) allChecked++;
+        }
+      });
+      const globalPct = allPossible > 0 ? Math.round((allChecked / allPossible) * 100) : 0;
+      document.getElementById("stats-global-txt").textContent =
+        `Total global: ${allChecked} de ${allPossible} cuadros (${globalPct}%)`;
+      document.getElementById("stats-badge").textContent = getBadgeText(globalPct, allChecked);
+    }
+
+    function openStats() {
+      statsHabitIdx = 0;
+      renderStatsModal();
+      statsBackdrop.classList.add("open");
+      statsBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeStats() {
+      statsBackdrop.classList.remove("open");
+      statsBackdrop.setAttribute("aria-hidden", "true");
+    }
+
     statsBtn.onclick = () => {
       playPop(true, 5, false);
       statsBtn.classList.remove("jiggle");
       void statsBtn.offsetWidth;
       statsBtn.classList.add("jiggle");
+      openStats();
     };
+
+    document.getElementById("stats-prev").onclick = () => {
+      statsHabitIdx = (statsHabitIdx - 1 + habits.length) % habits.length;
+      playTap(420);
+      renderStatsModal();
+    };
+    document.getElementById("stats-next").onclick = () => {
+      statsHabitIdx = (statsHabitIdx + 1) % habits.length;
+      playTap(520);
+      renderStatsModal();
+    };
+    document.getElementById("stats-close").onclick = () => { playTap(320); closeStats(); };
+    statsBackdrop.onclick = e => { if (e.target === statsBackdrop) { playTap(320); closeStats(); } };
+    window.addEventListener("keydown", e => {
+      if (!statsBackdrop.classList.contains("open")) return;
+      if (e.key === "Escape") closeStats();
+      if (e.key === "ArrowLeft" && habits.length > 1) {
+        statsHabitIdx = (statsHabitIdx - 1 + habits.length) % habits.length;
+        playTap(420);
+        renderStatsModal();
+      }
+      if (e.key === "ArrowRight" && habits.length > 1) {
+        statsHabitIdx = (statsHabitIdx + 1) % habits.length;
+        playTap(520);
+        renderStatsModal();
+      }
+    });
 
     render();
     loadRemote();
