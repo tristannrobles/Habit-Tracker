@@ -123,12 +123,27 @@
       align-items: center
     }
 
+    .month-head,
     .days-head,
     .habit-row {
       display: grid;
       grid-template-columns: 52px repeat(7, 44px) 24px;
       gap: 12px;
       align-items: center;
+    }
+
+    .month-head {
+      margin-bottom: -6px;
+    }
+
+    .month-label {
+      grid-column: 2 / 9;
+      text-align: center;
+      font-size: 21px;
+      line-height: 1.1;
+      color: var(--soft);
+      letter-spacing: .5px;
+      user-select: none;
     }
 
     .day-num {
@@ -712,10 +727,19 @@
         gap: 11px
       }
 
+      .month-head,
       .days-head,
       .habit-row {
         grid-template-columns: 38px repeat(7, clamp(31px, 8.6vw, 38px)) 18px;
         gap: clamp(4px, 1.5vw, 7px);
+      }
+
+      .month-head {
+        margin-bottom: -4px;
+      }
+
+      .month-label {
+        font-size: 18px;
       }
 
       .day-num {
@@ -1109,6 +1133,17 @@
         .catch(() => { });
     }
 
+    const MONTHS = [
+      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
+    function getDateForIndex(dayIndex) {
+      const d = parseLocalMidnight(startDate);
+      d.setDate(d.getDate() + dayIndex);
+      return d;
+    }
+
     /* Calcula qué índice de día es hoy desde `startDate` y la ventana móvil de 7 días */
     function getWindowInfo() {
       const start = parseLocalMidnight(startDate);
@@ -1288,16 +1323,27 @@
 
       const { todayIdx, windowStart } = getWindowInfo();
 
-      /* Encabezado de números (1..7 o desplazado 2..8, etc.) */
+      /* Mes en curso centrado arriba de los 7 días */
+      const monthRow = document.createElement("div");
+      monthRow.className = "month-head";
+      const monthLbl = document.createElement("div");
+      monthLbl.className = "month-label";
+      monthLbl.textContent = MONTHS[new Date().getMonth()];
+      monthRow.appendChild(monthLbl);
+      board.appendChild(monthRow);
+
+      /* Encabezado con el número del día del mes */
       const head = document.createElement("div");
       head.className = "days-head";
       head.appendChild(document.createElement("div")); // espacio sobre el icono
 
       for (let offset = 0; offset < VISIBLE_DAYS; offset++) {
         const dayIndex = windowStart + offset;
+        const dateObj = getDateForIndex(dayIndex);
         const num = document.createElement("div");
         num.className = "day-num" + (dayIndex === todayIdx ? " today" : "");
-        num.textContent = dayIndex + 1;
+        num.textContent = dateObj.getDate();
+        num.title = `${dateObj.getDate()} de ${MONTHS[dateObj.getMonth()]}`;
         head.appendChild(num);
       }
       head.appendChild(document.createElement("div")); // espacio sobre botón ×
@@ -1321,12 +1367,13 @@
 
         for (let offset = 0; offset < VISIBLE_DAYS; offset++) {
           const dayIdx = windowStart + offset;
+          const dateObj = getDateForIndex(dayIdx);
           const isOn = Boolean(h.days[dayIdx]);
 
           const cell = document.createElement("button");
           cell.type = "button";
           cell.className = "cell" + (isOn ? " on" : "");
-          cell.setAttribute("aria-label", `Día ${dayIdx + 1}`);
+          cell.setAttribute("aria-label", `${dateObj.getDate()} de ${MONTHS[dateObj.getMonth()]}`);
           cell.setAttribute("aria-pressed", isOn ? "true" : "false");
 
           cell.onclick = () => {
@@ -1493,9 +1540,11 @@
       hGrid.innerHTML = "";
       for (let d = 0; d < totalDays; d++) {
         const sq = document.createElement("div");
+        const dateObj = getDateForIndex(d);
         const on = Boolean(h.days && h.days[d]);
         sq.className = "mini-day" + (on ? " on" : "");
-        sq.textContent = d + 1;
+        sq.textContent = dateObj.getDate();
+        sq.title = `${dateObj.getDate()} de ${MONTHS[dateObj.getMonth()]}`;
         hGrid.appendChild(sq);
       }
 
